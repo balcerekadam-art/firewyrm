@@ -71,6 +71,26 @@ with sync_playwright() as p:
     page.locator('#title').fill('Edytujed collection')
     page.get_by_role('button',name='Zapisz zestaw').click()
     page.get_by_role('heading',name='Edytujed collection').wait_for()
+    # Create a grammar collection with alternate accepted answer.
+    page.get_by_role('button',name='The Forge',exact=True).click()
+    page.locator('#collection-type').select_option('gapfill')
+    page.locator('#title').fill('Grammar field test')
+    page.locator('#group').fill('SPBW3')
+    page.locator('#pairs').fill("She ___ called. | has not | hasn't")
+    page.get_by_role('button',name='Sprawdź zestaw').click()
+    assert 'Zestaw jest poprawny' in page.locator('.editor .status').inner_text()
+    page.get_by_role('button',name='Zapisz zestaw').click()
+    page.get_by_role('button',name='Zagraj: Gap fill').click()
+    page.locator('#written-answer').fill("hasn’t")
+    page.get_by_role('button',name='Check answer').click()
+    assert 'Correct!' in page.locator('.game .status').inner_text()
+    page.get_by_role('button',name='View results').click()
+    assert '1 / 1 correct' in page.locator('.finish').inner_text()
+    page.get_by_role('button',name='The Archive',exact=True).click()
+    page.get_by_label('Szukaj zestawu').fill('SPBW3')
+    assert page.locator('.collection').count()==1
+    page.get_by_label('Filtr rodzaju zestawu').select_option('choice')
+    assert page.locator('.collection').count()==0
     for width,height in [(390,844),(820,1180),(1440,900)]:
         page.set_viewport_size({'width':width,'height':height})
         page.get_by_role('button',name='Strona główna',exact=True).click()

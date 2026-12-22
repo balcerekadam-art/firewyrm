@@ -44,3 +44,31 @@ test('quiz emits feedback only once per answer and reports perfect completion',(
   for(let i=0;i<3;i++){const q=descendants(r).find(x=>x.tag==='h2').textContent;const correct=c.items.find(x=>x.prompt===q);const selected=get(r,correct.answer);assert.ok(selected);selected.click();selected.click();click(r,i===2?'View results':'Next question')}
   assert.equal(events.filter(([t])=>t==='answer').length,3);assert.deepEqual(events.at(-1),['complete',{perfect:true}]);
 });
+
+import {parseRows} from '../core/data.js';
+import {modesFor} from '../academy/games.js';
+test('template eligibility prevents unsupported games',()=>{
+ const grammar=collection({title:'Grammar',type:'gapfill',items:parseRows('I ___ ready. | am','gapfill')});
+ const choice=collection({title:'Quiz',type:'choice',items:parseRows('Ready? | Yes | No','choice')});
+ assert.deepEqual(modesFor(grammar).map(m=>m[0]),['flashcards','cloze']);
+ assert.deepEqual(modesFor(choice).map(m=>m[0]),['quiz']);
+ assert.throws(()=>launch(new Element('main'),grammar,'matching',()=>{}));
+});
+test('written task accepts alternatives, prevents blank submission, reports missed attempts and emits finish',()=>{
+ const gr=collection({title:'Contractions',type:'gapfill',items:parseRows("She ___ called. | has not | hasn't\nThey ___ ready. | are",'gapfill')});
+ const r=new Element('main'),events=[];
+ launch(r,gr,'cloze',()=>{},{onEvent:(type,detail)=>events.push([type,detail])});
+ const find=tag=>descendants(r).find(x=>x.tag===tag);
+ for(let i=0;i<2;i++){
+   const q=find('h2').textContent,item=gr.items.find(x=>x.prompt===q),input=find('input'),form=find('form');
+   input.value='';form.events.submit({preventDefault(){}});assert.match(r.textContent,/Enter an answer first/);
+   input.value=i===0?'incorrect':(item.alternatives[0]??item.answer);form.events.submit({preventDefault(){}});form.events.submit({preventDefault(){}});
+   click(r,i===0?'Next question':'View results');
+ }
+ assert.match(r.textContent,/1 \/ 2 correct · 50%/);assert.match(r.textContent,/Review your mistakes/);assert.match(r.textContent,/Your answer: incorrect/);
+ assert.equal(events.filter(([t])=>t==='answer').length,2);assert.deepEqual(events.at(-1),['complete',{perfect:false}]);
+});
+test('explicit choice gameplay uses only authored distractors',()=>{
+ const q=collection({title:'Quiz',type:'choice',items:parseRows('A question | Correct | Wrong','choice')});
+ const r=new Element('main');launch(r,q,'quiz',()=>{});assert.ok(get(r,'Wrong'));assert.ok(get(r,'Correct'));click(r,'Correct');click(r,'View results');assert.match(r.textContent,/1 \/ 1 correct/);
+});

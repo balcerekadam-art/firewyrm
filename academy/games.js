@@ -1,9 +1,11 @@
-import {el,button,heading} from '../core/dom.js';
-import {shuffle,quizQuestions} from '../core/data.js';
-export const modes=[['matching','Matching','Połącz słowo z tłumaczeniem.'],['flashcards','Flashcards','Przypomnij sobie słowa i powtarzaj trudne fiszki.'],['quiz','Multiple choice','Wybierz poprawne tłumaczenie.']];
+import {el,button,heading} from '../core/dom.js?v=0.3.0';
+import {shuffle,quizQuestions,acceptedAnswers,isAccepted} from '../core/data.js?v=0.3.0';
+export const modes=[['matching','Matching','Połącz słowo z tłumaczeniem.'],['flashcards','Flashcards','Przypomnij sobie słowa i powtarzaj trudne fiszki.'],['quiz','Multiple choice','Wybierz poprawną odpowiedź.'],['typing','Type the answer','Wpisz odpowiedź. Akceptowane są warianty podane przez nauczyciela.'],['cloze','Gap fill','Uzupełnij lukę w zdaniu.']];
+export function modesFor(c){const ids=c.type==='choice'?['quiz']:c.type==='gapfill'?['cloze','flashcards']:['matching','flashcards','quiz','typing'];return modes.filter(m=>ids.includes(m[0]));}
 export function launch(root,c,mode,back,opts={},isRetry=false){
   const emit=(type,detail={})=>opts.onEvent?.(type,detail);
-  const name=modes.find(m=>m[0]===mode)[1];
+  const name=modesFor(c).find(m=>m[0]===mode)?.[1];
+  if(!name)throw Error('Tryb niedostępny dla tego zestawu.');
   root.replaceChildren(button('← Wróć do zestawu',back,'quiet'),heading(name,c.title));
   const game=el('section',{class:'game panel',lang:'en'});root.append(game);
   opts.mount?.(root,game);
@@ -12,6 +14,7 @@ export function launch(root,c,mode,back,opts={},isRetry=false){
   if(mode==='matching') matching(game,c,retry,emit);
   if(mode==='flashcards') flashcards(game,c,retry,emit);
   if(mode==='quiz') quiz(game,c,retry,emit);
+  if(mode==='typing'||mode==='cloze') written(game,c,retry,emit,mode);
 }
 function status(text){return el('p',{class:'status',role:'status'},text)}
 function complete(root,title,detail,retry){
@@ -54,7 +57,7 @@ function flashcards(root,c,retry,emit){
       emit('complete',{perfect:missed.length===0});
       if(missed.length)root.append(button('Review missed cards',()=>{queue=missed;missed=[];index=0;known=0;emit('reviewStart');draw()},'primary'));root.querySelector('button').focus();
     }};
-    root.replaceChildren(el('p',{class:'eyebrow'},'CARD '+(index+1)+' / '+queue.length),el('div',{class:'flash-card'},el('span',{class:'eyebrow'},c.sourceLanguage),el('h2',{},item.prompt),revealed?el('div',{class:'reveal'},el('span',{class:'eyebrow'},c.targetLanguage),el('p',{},item.answer)):el('p',{class:'muted'},'Recall the answer before revealing it.')),revealed?el('div',{class:'rating actions'},button('Still learning',()=>mark(false)),button('I knew it',()=>mark(true),'primary')):reveal);
+    root.replaceChildren(el('p',{class:'eyebrow'},'CARD '+(index+1)+' / '+queue.length),el('div',{class:'flash-card'},el('span',{class:'eyebrow'},c.sourceLanguage),el('h2',{},item.prompt),revealed?el('div',{class:'reveal'},el('span',{class:'eyebrow'},c.targetLanguage),el('p',{},acceptedAnswers(item).join(' / '))):el('p',{class:'muted'},'Recall the answer before revealing it.')),revealed?el('div',{class:'rating actions'},button('Still learning',()=>mark(false)),button('I knew it',()=>mark(true),'primary')):reveal);
   }draw();
 }
 function quiz(root,c,retry,emit){
@@ -68,5 +71,35 @@ function quiz(root,c,retry,emit){
       root.append(button(index===questions.length-1?'View results':'Next question',()=>{index++;if(index===questions.length){complete(root,'Quiz complete',score+' / '+questions.length+' correct · '+Math.round(score/questions.length*100)+'%',retry);emit('complete',{perfect:score===questions.length});}else{draw();root.querySelector('button').focus();}},'primary'));root.lastElementChild.focus();
     },'tile'))}
     root.replaceChildren(el('p',{class:'eyebrow'},'QUESTION '+(index+1)+' / '+questions.length+' · '+score+' correct'),el('h2',{},q.item.prompt),options,note);
+  }draw();
+}
+
+function written(root,c,retry,emit,mode){
+  const queue=shuffle(c.items),missed=[];let index=0,score=0;
+  function draw(){
+    const item=queue[index],note=status(mode==='cloze'?'Complete the sentence.':'Type the answer.');
+    const input=el('input',{id:'written-answer',type:'text',autocomplete:'off',autocapitalize:'none',spellcheck:'false',placeholder:'Your answer'});
+    let answered=false;
+    const submit=el('button',{type:'submit',class:'primary'},'Check answer');
+    const form=el('form',{class:'written-form'},el('label',{for:'written-answer',class:'visually-hidden'},'Your answer'),input,submit);
+    function finish(){
+      root.replaceChildren(el('div',{class:'finish'},el('span',{class:'eyebrow'},'TRIAL COMPLETE'),el('h2',{},'Practice complete'),el('p',{},score+' / '+queue.length+' correct · '+Math.round(score/queue.length*100)+'%'),button('Play again',retry,'primary')));
+      if(missed.length)root.append(el('div',{class:'written-review'},el('h3',{},'Review your mistakes'),...missed.map(({item,value})=>el('div',{class:'review-item'},el('strong',{},item.prompt),el('p',{class:'muted'},'Your answer: '+(value||'—')),el('p',{class:'review-correct'},'Accepted: '+acceptedAnswers(item).join(' / '))))));
+      root.querySelector('button').focus();emit('complete',{perfect:score===queue.length});
+    }
+    function check(e){
+      e.preventDefault();if(answered)return;
+      const value=input.value?.trim()??'';
+      if(!value){note.textContent='Enter an answer first.';input.focus();return;}
+      answered=true;const correct=isAccepted(item,value);if(correct)score++;else missed.push({item,value});
+      input.disabled=true;submit.disabled=true;
+      note.textContent=correct?'Correct!':'Not quite. Accepted: '+acceptedAnswers(item).join(' / ');
+      note.classList.add(correct?'review-correct':'review-wrong');emit('answer',{kind:correct?'correct':'wrong'});
+      const next=button(index===queue.length-1?'View results':'Next question',()=>{index++;if(index===queue.length)finish();else draw()},'primary');
+      root.append(next);next.focus();
+    }
+    form.addEventListener('submit',check);
+    root.replaceChildren(el('p',{class:'eyebrow'},'QUESTION '+(index+1)+' / '+queue.length+' · '+score+' correct'),el('h2',{class:'written-prompt'},item.prompt),form,note);
+    input.focus();
   }draw();
 }

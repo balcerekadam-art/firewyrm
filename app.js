@@ -1,10 +1,10 @@
-import {collection,sample} from './core/data.js';
-import {readArchive,saveArchive} from './core/storage.js';
-import {el,button,heading} from './core/dom.js';
-import {editor} from './forge/editor.js';
-import {archive,detail} from './archive/view.js';
-import {launch} from './academy/games.js';
-import {createCompanion} from './wyrm/companion.js';
+import {collection,sample,grammarSample,choiceSample,summary} from './core/data.js?v=0.3.0';
+import {readArchive,saveArchive} from './core/storage.js?v=0.3.0';
+import {el,button,heading} from './core/dom.js?v=0.3.0';
+import {editor} from './forge/editor.js?v=0.3.0';
+import {archive,detail} from './archive/view.js?v=0.3.0';
+import {launch} from './academy/games.js?v=0.3.0';
+import {createCompanion} from './wyrm/companion.js?v=0.3.0';
 const wyrm=createCompanion();
 const root=document.querySelector('main'),globalStatus=document.querySelector('#global-status');
 let rows=[],storageBlocked=false;
@@ -22,15 +22,17 @@ function home(){
       el('div',{class:'hero-copy'},
         el('span',{class:'eyebrow',lang:'en'},'THE EDUCATIONAL FORGE'),
         el('h1',{},'Rozpal wiedzę.',el('span',{},'Graj po angielsku.')),
-        el('p',{},'Twórz własne zestawy słownictwa i zamieniaj je w interaktywne gry. Jeden zestaw, wiele sposobów na naukę.'),
+        el('p',{},'Twórz własne zestawy słownictwa, gramatyki i pytań, a następnie zamieniaj je w interaktywne gry. Jeden zestaw, wiele sposobów na naukę.'),
         el('div',{class:'actions'},button('Stwórz zestaw',()=>edit(),'primary'),button('Otwórz archiwum',showArchive))),
       el('div',{class:'art wyrm-figure'},el('img',{src:'assets/dragon.webp',alt:'Różowo-czarny smok w okularach, z książką, herbatą i kością do gry'}))),
-    el('div',{class:'section-head home-section'},el('h2',{},'Wybierz grę'),el('p',{},'Wypróbuj trzy tryby na przykładowym zestawie.')),
+    el('div',{class:'section-head home-section'},el('h2',{},'Wybierz grę'),el('p',{},'Wypróbuj gry na przykładowych zestawach.')),
     el('div',{class:'template-grid home-games'},[
       ['Matching','Połącz angielskie słowa z tłumaczeniami.','⟷','matching'],
       ['Flashcards','Przypominaj sobie słowa i powtarzaj trudniejsze fiszki.','▤','flashcards'],
-      ['Multiple choice','Sprawdź znajomość słownictwa w quizie.','✓','quiz']
-    ].map(([name,desc,mark,mode])=>el('article',{class:'panel game-preview'},el('span',{class:'game-mark','aria-hidden':'true'},mark),el('h2',{lang:'en'},name),el('p',{},desc),button('Wypróbuj grę',()=>play(sample(),mode,home),'quiet')))));
+      ['Multiple choice','Sprawdź wiedzę w quizie z własnymi odpowiedziami.','✓','quiz',choiceSample],
+      ['Type the answer','Wpisz tłumaczenie i sprawdź pisownię.','Aa','typing'],
+      ['Gap fill','Uzupełnij zdania i ćwicz gramatykę.','___','cloze',grammarSample]
+    ].map(([name,desc,mark,mode,example=sample])=>el('article',{class:'panel game-preview'},el('span',{class:'game-mark','aria-hidden':'true'},mark),el('h2',{lang:'en'},name),el('p',{},desc),button('Wypróbuj grę',()=>play(example(),mode,home),'quiet')))));
   wyrm.mount(root.querySelector('.hero-copy'),{home:true});
 }
 function edit(c){nav('forge');editor(root,c,newC=>{const next=rows.some(x=>x.id===newC.id)?rows.map(x=>x.id===newC.id?newC:x):[newC,...rows];persist(next);open(newC);wyrm.event('saved')},showArchive);wyrm.mount(root,{before:root.querySelector('.editor')});}
@@ -40,7 +42,7 @@ function showArchive(){
 }
 function open(c){nav('academy','collection');detail(root,c,{back:showArchive,edit:()=>edit(c),play:mode=>play(c,mode,()=>open(c))});wyrm.mount(root,{before:root.children[2]});}
 function play(c,mode,back){nav('academy','game');launch(root,c,mode,back,{onEvent:wyrm.event,mount:(target,game)=>wyrm.mount(target,{before:game})});}
-function academy(){nav('academy');root.replaceChildren(heading('The Academy','Wybierz zestaw, aby rozpocząć grę.'),el('div',{class:'collection-grid'},rows.map(c=>el('article',{class:'panel'},el('h2',{},c.title),button('Wybierz grę',()=>open(c),'primary')))),button('Wypróbuj przykład',()=>open(sample()),'secondary'),button('Stwórz zestaw',()=>edit(),'primary'));wyrm.mount(root,{before:root.children[1]});}
+function academy(){nav('academy');root.replaceChildren(heading('The Academy','Wybierz zestaw, aby rozpocząć grę.'),el('div',{class:'collection-grid'},rows.map(c=>el('article',{class:'panel'},el('span',{class:'eyebrow'},summary(c)),el('h2',{},c.title),button('Wybierz grę',()=>open(c),'primary')))),el('div',{class:'actions'},button('Przykład słownictwa',()=>open(sample()),'secondary'),button('Przykład gramatyki',()=>open(grammarSample()),'secondary'),button('Przykład quizu',()=>open(choiceSample()),'secondary')),button('Stwórz zestaw',()=>edit(),'primary'));wyrm.mount(root,{before:root.children[1]});}
 const routes={home,forge:()=>edit(),archive:showArchive,academy};
 document.querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>routes[b.dataset.nav]()));
 home();

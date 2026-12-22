@@ -1,6 +1,6 @@
-import {el,button} from '../core/dom.js';
-import {createDialogueEngine,WYRM_NAME} from './dialogue.js';
-import {createVoice,voiceId} from './voice.js';
+import {el,button} from '../core/dom.js?v=0.3.0';
+import {createDialogueEngine,WYRM_NAME} from './dialogue.js?v=0.3.0';
+import {createVoice,voiceId} from './voice.js?v=0.3.0';
 
 const PREF='firewyrm.wyrm.frequency.v1', VISITED='firewyrm.wyrm.visited.v1', VOICE_PREF='firewyrm.wyrm.voice.v1';
 export function createCompanion(){

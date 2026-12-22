@@ -48,3 +48,11 @@ body{background:var(--bg)}header{background:#111116}.topbar{max-width:1230px;pad
 .wyrm-voice-settings select{font:inherit;color:var(--paper);background:#201c25;border:1px solid #634657;border-radius:7px;min-height:44px;padding:5px 7px;max-width:100%;width:100%;min-width:0}
 .wyrm-voice-settings summary:focus-visible,.wyrm-voice-settings select:focus-visible{outline:3px solid var(--pink-soft);outline-offset:3px}
 .wyrm-companion .wyrm-voice-note{font:normal .72rem/1.4 system-ui,sans-serif;margin:4px 0;color:var(--muted)}
+
+/* Operation 003 — The Forge: content types and written practice. */
+select{font:inherit;color:var(--paper);background:#111116;border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;min-width:0;max-width:100%}
+select:focus-visible{outline:3px solid var(--pink-soft);outline-offset:3px}
+.editor select{width:100%}.forge-instructions{padding:14px 16px;border:1px solid #55394b;border-radius:10px;background:#231b27}.forge-format{display:block;color:var(--pink-soft);font:500 .9rem/1.5 ui-monospace,monospace;overflow-wrap:anywhere;white-space:normal;margin-bottom:8px}.forge-instructions p{margin:0}.forge-count{margin:0;font-size:.85rem}.forge-preview{border:1px solid var(--line);padding:14px;border-radius:10px}.forge-preview[hidden]{display:none}
+.archive-filters{display:grid;grid-template-columns:1fr minmax(160px,36%);gap:10px;max-width:900px}.archive-filters input{min-width:0}.archive-count{margin-block:12px 0}.written-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:18px}.written-form input{min-width:0;min-height:48px}.written-prompt{font-size:clamp(1.3rem,3vw,2rem);line-height:1.45;overflow-wrap:anywhere}.review-correct{color:#b3f2cc}.review-wrong{color:#ffb6c1}.written-review{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}.review-item{border-bottom:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}.review-item:last-child{border:0}.review-item p{margin:5px 0}.home-games{grid-template-columns:repeat(3,minmax(0,1fr))}.home-games .game-preview{min-width:0}
+@media(max-width:800px){.template-grid.home-games{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:590px){.template-grid.home-games{grid-template-columns:1fr}.archive-filters,.written-form{grid-template-columns:1fr}}

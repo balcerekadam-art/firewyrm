@@ -25,3 +25,7 @@ Private development build; awaiting device field test. No result tracking, authe
 ## v0.2.1 — Voice preview
 - Added five automated speech-controller tests: language choice, opt-in and rate, selected voice and cancellation, no-voice fallback, unsupported browser and error handling.
 - Field test: on iPad Safari tap Włącz głos, choose an available English (UK) voice under Ustawienia głosu, and try Zaczep smoka and a quiz. Check mute and hidden-tab cancellation; reload should start silently. Actual audio and available voices require a device test.
+
+## v0.3.0 — The Forge
+- Validate new and existing vocabulary, explicit MCQ, repeated-answer grammar, alternative answers, wrong answer review, import/export v2, v1 migration with old archive retained, type filters and group search, editor preview and edit roundtrip.
+- Browser smoke test covers creating a grammar set, alternate apostrophe acceptance, scoring and archive filters. It requires a working Chromium executable or manual iPad check.

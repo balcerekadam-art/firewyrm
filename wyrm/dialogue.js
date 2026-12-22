@@ -67,6 +67,14 @@ export const DIALOGUE = {
     "Ah, a quiz! I shall endeavour to keep my eyebrows under control.",
     "The questions are ready. The tea is fortified. Proceed."
   ],
+  typing: [
+    "The quill is mightier than the multiple-choice button. Do mind the spelling.",
+    "An answer from memory? How splendidly old-fashioned."
+  ],
+  cloze: [
+    "A grammatical gap. A little scholarly magic should fill it.",
+    "A missing word! The Archive demands a thorough investigation."
+  ],
   correct: [
     "Precisely! There may be hope for civilisation yet.",
     "Quite right. A most satisfying development.",
