@@ -1,0 +1,69 @@
+"""Private local smoke test; requires Python Playwright and Chromium."""
+from playwright.sync_api import sync_playwright
+import json
+from pathlib import Path
+with sync_playwright() as p:
+    browser=p.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
+    ctx=browser.new_context(viewport={'width': 820,'height':1180},has_touch=True,accept_downloads=True)
+    page=ctx.new_page()
+    errors=[]
+    page.on('pageerror',lambda e: errors.append(str(e)))
+    page.goto('http://127.0.0.1:8765')
+    assert page.locator('.art img').evaluate('e=>e.complete && e.naturalWidth>0')
+    page.get_by_role('button',name='Create a collection').click()
+    page.locator('#title').fill('Test pairs')
+    page.locator('#pairs').fill('Hose | Wąż\nExit | Wyjście\nMask | Maska')
+    page.get_by_role('button',name='Save collection').click()
+    page.get_by_role('heading',name='Test pairs').wait_for()
+    page.get_by_role('button',name='Play Matching').click()
+    page.get_by_role('button',name='Hose',exact=True).click()
+    page.get_by_role('button',name='Maska',exact=True).click()
+    assert 'Not quite' in page.locator('.status').inner_text()
+    for a,b in [('Hose','Wąż'),('Exit','Wyjście'),('Mask','Maska')]:
+        page.get_by_role('button',name=a,exact=True).click()
+        page.get_by_role('button',name=b,exact=True).click()
+    assert '1 mistake' in page.locator('.finish').inner_text()
+    page.get_by_role('button',name='Back to collection').click()
+    page.get_by_role('button',name='Play Flashcards').click()
+    for i in range(3):
+        page.get_by_role('button',name='Reveal answer').click()
+        page.get_by_role('button',name='Still learning' if i==0 else 'I knew it').click()
+    page.get_by_role('button',name='Review missed cards').click()
+    page.get_by_role('button',name='Reveal answer').click()
+    page.get_by_role('button',name='I knew it').click()
+    assert '1 known' in page.locator('.game').inner_text()
+    page.get_by_role('button',name='Back to collection').click()
+    page.get_by_role('button',name='Play Multiple choice').click()
+    key={'Hose':'Wąż','Exit':'Wyjście','Mask':'Maska'}
+    for i in range(3):
+        q=page.locator('.game h2').inner_text()
+        page.get_by_role('button',name=key[q],exact=True).click()
+        page.get_by_role('button',name='View results' if i==2 else 'Next question').click()
+    assert '3 / 3 correct' in page.locator('.finish').inner_text()
+    page.reload()
+    page.get_by_role('button',name='The Archive',exact=True).click()
+    assert page.get_by_role('heading',name='Test pairs').count()==1
+    page.get_by_role('button',name='Duplicate').click()
+    assert page.get_by_role('heading',name='Test pairs (copy)').count()==1
+    with page.expect_download() as dl:
+        page.get_by_role('button',name='Export all').click()
+    f=dl.value.path()
+    assert len(json.loads(Path(f).read_text())['collections'])==2
+    page.locator('#import-file').set_input_files(str(f))
+    page.get_by_text('Imported 2 collection(s).').wait_for()
+    assert page.locator('.collection').count()==4
+    page.on('dialog',lambda d:d.accept())
+    page.get_by_role('button',name='Delete').first.click()
+    assert page.locator('.collection').count()==3
+    page.get_by_role('button',name='Edit').first.click()
+    page.locator('#title').fill('Edited collection')
+    page.get_by_role('button',name='Save collection').click()
+    page.get_by_role('heading',name='Edited collection').wait_for()
+    for width,height in [(390,844),(820,1180),(1440,900)]:
+        page.set_viewport_size({'width':width,'height':height})
+        page.get_by_role('button',name='Home',exact=True).click()
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
+        page.screenshot(path='/tmp/firewyrm-'+str(width)+'.png')
+    assert not errors,errors
+    browser.close()
+    print('Browser smoke test passed: creation, matching, missed-card review, quiz, reload, duplicate, export/import, delete, edit, three viewport widths; no JS exceptions.')

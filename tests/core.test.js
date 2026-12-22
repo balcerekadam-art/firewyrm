@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {parsePairs,collection,pack,unpack,quizQuestions,sample,shuffle} from '../core/data.js';
+import {readArchive,saveArchive} from '../core/storage.js';
+test('parses three separators, Polish characters and CRLF',()=>assert.deepEqual(parsePairs('Hose\tWąż\r\nExit | Wyjście\nMask; Maska'),[{prompt:'Hose',answer:'Wąż'},{prompt:'Exit',answer:'Wyjście'},{prompt:'Mask',answer:'Maska'}]));
+test('rejects malformed, ambiguous and undersized sets',()=>{assert.throws(()=>parsePairs('only one'));assert.throws(()=>collection({title:'T',items:[{prompt:'a',answer:'b'}]}));assert.throws(()=>collection({title:'T',items:parsePairs('a|b\nA|c')}));assert.throws(()=>collection({title:'T',items:parsePairs('a|b\nc|B')}));});
+test('pack roundtrip preserves content and fresh import gets new IDs',()=>{const c=sample();const s=JSON.stringify(pack([c]));assert.deepEqual(unpack(s,{fresh:false}),[c]);const [copy]=unpack(s);assert.notEqual(copy.id,c.id);assert.notEqual(copy.items[0].id,c.items[0].id);assert.equal(copy.items[0].answer,c.items[0].answer);assert.throws(()=>unpack('{"version":2}'));});
+test('quiz has unique options and exactly one correct answer',()=>{const c=sample();for(const q of quizQuestions(c)){assert.equal(q.options.length,4);assert.equal(new Set(q.options.map(x=>x.id)).size,4);assert.equal(q.options.filter(x=>x.id===q.item.id).length,1)}assert.equal(quizQuestions(collection({title:'Small',items:parsePairs('a|b\nc|d')}))[0].options.length,2);});
+test('shuffle retains items without modifying input',()=>{const a=[1,2,3];assert.deepEqual(shuffle(a,()=>0).sort(),a);assert.deepEqual(a,[1,2,3]);});
+test('archive persists and validates stored data',()=>{const map=new Map(),storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};assert.deepEqual(readArchive(storage),[]);const c=sample();saveArchive([c],storage);assert.deepEqual(readArchive(storage),[c]);map.set('firewyrm.collections.v1','bad');assert.throws(()=>readArchive(storage));});

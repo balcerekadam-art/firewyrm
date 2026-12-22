@@ -1,0 +1,68 @@
+import {el,button,heading} from '../core/dom.js';
+import {shuffle,quizQuestions} from '../core/data.js';
+export const modes=[['matching','Matching','Pair each term with its translation.'],['flashcards','Flashcards','Reveal, recall and review.'],['quiz','Multiple choice','Choose the correct translation.']];
+export function launch(root,c,mode,back){
+  const name=modes.find(m=>m[0]===mode)[1];
+  root.replaceChildren(button('← Back to collection',back,'quiet'),heading(name,c.title));
+  const game=el('section',{class:'game panel'});root.append(game);
+  const retry=()=>launch(root,c,mode,back);
+  if(mode==='matching') matching(game,c,retry);
+  if(mode==='flashcards') flashcards(game,c,retry);
+  if(mode==='quiz') quiz(game,c,retry);
+}
+function status(text){return el('p',{class:'status',role:'status'},text)}
+function complete(root,title,detail,retry){
+  root.replaceChildren(el('div',{class:'finish'},el('span',{class:'eyebrow'},'TRIAL COMPLETE'),el('h2',{},title),el('p',{},detail),button('Play again',retry,'primary')));
+  root.querySelector('button').focus();
+}
+function matching(root,c,retry){
+  // Smaller rounds are manageable on phones and with large sets.
+  const queue=shuffle(c.items);let offset=0,errors=0;
+  function round(){
+    const left=queue.slice(offset,offset+8),right=shuffle(left);
+    let selected=null, matched=new Set();
+    const note=status('Select a term, then its matching answer.');
+    const meter=el('p',{class:'eyebrow'},'');
+    const cols=el('div',{class:'match-grid'});
+    const l=el('div',{class:'match-col'},el('h3',{},c.sourceLanguage)),r=el('div',{class:'match-col'},el('h3',{},c.targetLanguage));
+    const lb=new Map(),rb=new Map();
+    function refresh(){
+      meter.textContent=(offset+matched.size)+' / '+queue.length+' matched · '+errors+(errors===1?' mistake':' mistakes');
+      for(const [id,b] of lb){b.disabled=matched.has(id);b.classList.toggle('matched',matched.has(id));b.setAttribute('aria-pressed',String(selected===id));b.classList.toggle('selected',selected===id);}
+      for(const [id,b] of rb){b.disabled=matched.has(id);b.classList.toggle('matched',matched.has(id));}
+    }
+    for(const i of left){const b=button(i.prompt,()=>{selected=i.id;note.textContent='Now select the matching answer.';refresh()},'tile');lb.set(i.id,b);l.append(b);}
+    for(const i of right){const b=button(i.answer,()=>{
+      if(!selected){note.textContent='Select a term first.';return;}
+      if(i.id===selected){matched.add(i.id);note.textContent='Correct match!';selected=null;refresh();
+        if(matched.size===left.length){offset+=left.length;if(offset===queue.length)complete(root,'All pairs matched!',queue.length+' pairs · '+errors+(errors===1?' mistake':' mistakes'),retry);else{root.append(button('Next round',round,'primary'));root.lastElementChild.focus();}}
+        else [...lb.values()].find(x=>!x.disabled)?.focus();
+      }else{errors++;note.textContent='Not quite. Try another answer.';refresh();}
+    },'tile');rb.set(i.id,b);r.append(b);}
+    cols.append(l,r);root.replaceChildren(meter,cols,note);refresh();
+  }round();
+}
+function flashcards(root,c,retry){
+  let queue=shuffle(c.items),index=0,missed=[],revealed=false,known=0;
+  function draw(){
+    const item=queue[index];const reveal=button('Reveal answer',()=>{revealed=true;draw();root.querySelector('.rating button')?.focus()},'primary');
+    const mark=good=>{if(good)known++;else missed.push(item);index++;revealed=false;if(index<queue.length){draw();root.querySelector('button').focus();}else{
+      root.replaceChildren(el('h2',{},'Review complete'),status(known+' known · '+missed.length+' to review'),button('Start again',retry,'secondary'));
+      if(missed.length)root.append(button('Review missed cards',()=>{queue=missed;missed=[];index=0;known=0;draw()},'primary'));root.querySelector('button').focus();
+    }};
+    root.replaceChildren(el('p',{class:'eyebrow'},'CARD '+(index+1)+' / '+queue.length),el('div',{class:'flash-card'},el('span',{class:'eyebrow'},c.sourceLanguage),el('h2',{},item.prompt),revealed?el('div',{class:'reveal'},el('span',{class:'eyebrow'},c.targetLanguage),el('p',{},item.answer)):el('p',{class:'muted'},'Recall the answer before revealing it.')),revealed?el('div',{class:'rating actions'},button('Still learning',()=>mark(false)),button('I knew it',()=>mark(true),'primary')):reveal);
+  }draw();
+}
+function quiz(root,c,retry){
+  const questions=quizQuestions(c);let index=0,score=0;
+  function draw(){
+    const q=questions[index],note=status('Choose one answer.'),options=el('div',{class:'quiz-options'});let answered=false;
+    for(const opt of q.options){options.append(button(opt.answer,()=>{
+      if(answered)return;answered=true;const correct=opt.id===q.item.id;if(correct)score++;
+      [...options.children].forEach((b,i)=>{b.disabled=true;if(q.options[i].id===q.item.id){b.classList.add('matched');b.append(' ✓');}else if(q.options[i].id===opt.id){b.classList.add('wrong');b.append(' ✗');}});
+      note.textContent=correct?'Correct!':'Not quite. Correct answer: '+q.item.answer;
+      root.append(button(index===questions.length-1?'View results':'Next question',()=>{index++;if(index===questions.length)complete(root,'Quiz complete',score+' / '+questions.length+' correct · '+Math.round(score/questions.length*100)+'%',retry);else{draw();root.querySelector('button').focus();}},'primary'));root.lastElementChild.focus();
+    },'tile'))}
+    root.replaceChildren(el('p',{class:'eyebrow'},'QUESTION '+(index+1)+' / '+questions.length+' · '+score+' correct'),el('h2',{},q.item.prompt),options,note);
+  }draw();
+}

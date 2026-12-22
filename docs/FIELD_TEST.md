@@ -1,0 +1,12 @@
+# Operation 001 — local verification
+22 December 2026
+
+- Node.js core and DOM-controller tests: 9 passed, 0 failed. Verifies TSV/pipe/semicolon parsing with Polish characters, invalid/duplicate rejection, pack round-trip and ID regeneration, quiz choices, storage round-trip, matching correction and completion, flashcard review and quiz scoring.
+- All production JavaScript modules passed Node syntax checks.
+- Original JPEG assets were checked against their supplied SHA-256 values; Git blob hashes also match uploaded blobs.
+- A real-browser smoke test is supplied in tests/browser_test.py. Chromium launch was attempted but the executable target was absent in the execution environment. Therefore rendering, archive UI, file downloads, mobile Safari and physical iPad behaviour are NOT certified by automated tests.
+- To run the browser smoke test locally: start `python3 -m http.server 8765` from the repo root, install Python Playwright and Chromium, and then run `python tests/browser_test.py` (adjust Chromium executable path for your OS).
+- Manual field test: create and edit a collection, reload, duplicate/delete, export and re-import, play all three templates, review keyboard focus and layout on desktop and iPad. No public deployment configured. Local server or an explicitly approved private preview is needed.
+
+## Release status
+Private development build; awaiting device field test. No result tracking, authentication, PDF editor, arcade or public publishing implemented yet. Local browser storage only.
