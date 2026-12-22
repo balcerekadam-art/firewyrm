@@ -24,3 +24,23 @@ const c=collection({title:'Test',items:parsePairs('Hose|Wąż\nExit|Wyjście\nMa
 test('matching tracks incorrect and correct attempts and can restart',()=>{const r=new Element('main');launch(r,c,'matching',()=>{});click(r,'Hose');click(r,'Maska');assert.match(r.textContent,/Not quite/);for(const i of c.items){click(r,i.prompt);click(r,i.answer)}assert.match(r.textContent,/All pairs matched/);assert.match(r.textContent,/1 mistake/);click(r,'Play again');assert.match(r.textContent,/0 mistakes/);});
 test('flashcards reveal, record missed and review missed queue',()=>{const r=new Element('main');launch(r,c,'flashcards',()=>{});for(let i=0;i<3;i++){click(r,'Reveal answer');click(r,i===0?'Still learning':'I knew it')}assert.match(r.textContent,/2 known · 1 to review/);click(r,'Review missed cards');click(r,'Reveal answer');click(r,'I knew it');assert.match(r.textContent,/1 known · 0 to review/);});
 test('quiz awards correct scores and gives corrective feedback',()=>{const r=new Element('main');launch(r,c,'quiz',()=>{});for(let i=0;i<3;i++){const q=descendants(r).find(x=>x.tag==='h2').textContent;const correct=c.items.find(x=>x.prompt===q);click(r,i===0?c.items.find(x=>x.id!==correct.id).answer:correct.answer);assert.match(r.textContent,i===0?/Not quite/:/Correct!/);click(r,i===2?'View results':'Next question')}assert.match(r.textContent,/2 \/ 3 correct · 67%/);});
+test('matching emits exactly one start and completion, with incorrect feedback and retry',()=>{
+  const r=new Element('main'),events=[];
+  launch(r,c,'matching',()=>{},{onEvent:(type,detail)=>events.push([type,detail])});
+  click(r,'Hose');click(r,'Maska');
+  for(const i of c.items){click(r,i.prompt);click(r,i.answer)}
+  assert.deepEqual(events.map(([t,d])=>[t,d.kind??d.perfect??d.mode]),[['start','matching'],['answer','wrong'],['answer','correct'],['answer','correct'],['answer','correct'],['complete',false]]);
+  click(r,'Play again');assert.equal(events.at(-1)[1].retry,true);
+});
+test('flashcards report self-assessment and review, not incorrect answers',()=>{
+  const r=new Element('main'),events=[];launch(r,c,'flashcards',()=>{},{onEvent:(type,detail)=>events.push([type,detail])});
+  for(let i=0;i<3;i++){click(r,'Reveal answer');click(r,i===0?'Still learning':'I knew it')}
+  assert.equal(events[1][1].kind,'review');assert.deepEqual(events.at(-1),['complete',{perfect:false}]);
+  click(r,'Review missed cards');assert.equal(events.at(-1)[0],'reviewStart');
+  click(r,'Reveal answer');click(r,'I knew it');assert.deepEqual(events.at(-1),['complete',{perfect:true}]);
+});
+test('quiz emits feedback only once per answer and reports perfect completion',()=>{
+  const r=new Element('main'),events=[];launch(r,c,'quiz',()=>{},{onEvent:(type,detail)=>events.push([type,detail])});
+  for(let i=0;i<3;i++){const q=descendants(r).find(x=>x.tag==='h2').textContent;const correct=c.items.find(x=>x.prompt===q);const selected=get(r,correct.answer);assert.ok(selected);selected.click();selected.click();click(r,i===2?'View results':'Next question')}
+  assert.equal(events.filter(([t])=>t==='answer').length,3);assert.deepEqual(events.at(-1),['complete',{perfect:true}]);
+});

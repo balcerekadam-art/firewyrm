@@ -10,12 +10,23 @@ with sync_playwright() as p:
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.goto('http://127.0.0.1:8765')
     assert page.locator('.art img').evaluate('e=>e.complete && e.naturalWidth>0')
+    assert 'Sir Alistair Edmund Wyrmington' in page.locator('.wyrm-name').inner_text()
+    initial=page.locator('.wyrm-speech').inner_text()
+    page.get_by_role('button',name='Zaczep smoka').click()
+    assert page.locator('.wyrm-speech').inner_text()!=initial
+    page.get_by_label('Częstotliwość komentarzy smoka').select_option('off')
+    assert page.get_by_role('button',name='Zaczep smoka').is_disabled()
+    page.reload()
+    assert page.get_by_label('Częstotliwość komentarzy smoka').input_value()=='off'
+    page.get_by_label('Częstotliwość komentarzy smoka').select_option('standard')
     page.get_by_role('button',name='Stwórz zestaw').click()
     page.locator('#title').fill('Test pairs')
     page.locator('#pairs').fill('Hose | Wąż\nExit | Wyjście\nMask | Maska')
     page.get_by_role('button',name='Zapisz zestaw').click()
     page.get_by_role('heading',name='Test pairs').wait_for()
     page.get_by_role('button',name='Zagraj: Matching').click()
+    assert page.locator('.wyrm-speech').inner_text()
+    assert page.locator('.game').count()==1
     page.get_by_role('button',name='Hose',exact=True).click()
     page.get_by_role('button',name='Maska',exact=True).click()
     assert 'Not quite' in page.locator('.status').inner_text()
@@ -23,6 +34,7 @@ with sync_playwright() as p:
         page.get_by_role('button',name=a,exact=True).click()
         page.get_by_role('button',name=b,exact=True).click()
     assert '1 mistake' in page.locator('.finish').inner_text()
+    assert page.locator('.wyrm-figure').get_attribute('data-mood')=='pleased'
     page.get_by_role('button',name='Wróć do zestawu').click()
     page.get_by_role('button',name='Zagraj: Flashcards').click()
     for i in range(3):
