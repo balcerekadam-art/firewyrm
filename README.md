@@ -1,9 +1,9 @@
 # FIREWYRM — The Educational Forge
 
-**Operation 001 · First Flame · v0.1.0**  
+**Operation 001 · First Flame · v0.1.1**  
 Designed by Adam Balcerek.
 
-A private, independent educational activity authoring platform for language teaching. Original black, silver and pink artwork is retained in `assets/`.
+A private, independent educational activity authoring platform for language teaching. Original transparent artwork is served as optimised WebP in `assets/`.
 
 ## Run locally
 

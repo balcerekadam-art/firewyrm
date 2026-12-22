@@ -10,12 +10,12 @@ with sync_playwright() as p:
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.goto('http://127.0.0.1:8765')
     assert page.locator('.art img').evaluate('e=>e.complete && e.naturalWidth>0')
-    page.get_by_role('button',name='Create a collection').click()
+    page.get_by_role('button',name='Stwórz zestaw').click()
     page.locator('#title').fill('Test pairs')
     page.locator('#pairs').fill('Hose | Wąż\nExit | Wyjście\nMask | Maska')
-    page.get_by_role('button',name='Save collection').click()
+    page.get_by_role('button',name='Zapisz zestaw').click()
     page.get_by_role('heading',name='Test pairs').wait_for()
-    page.get_by_role('button',name='Play Matching').click()
+    page.get_by_role('button',name='Zagraj: Matching').click()
     page.get_by_role('button',name='Hose',exact=True).click()
     page.get_by_role('button',name='Maska',exact=True).click()
     assert 'Not quite' in page.locator('.status').inner_text()
@@ -23,8 +23,8 @@ with sync_playwright() as p:
         page.get_by_role('button',name=a,exact=True).click()
         page.get_by_role('button',name=b,exact=True).click()
     assert '1 mistake' in page.locator('.finish').inner_text()
-    page.get_by_role('button',name='Back to collection').click()
-    page.get_by_role('button',name='Play Flashcards').click()
+    page.get_by_role('button',name='Wróć do zestawu').click()
+    page.get_by_role('button',name='Zagraj: Flashcards').click()
     for i in range(3):
         page.get_by_role('button',name='Reveal answer').click()
         page.get_by_role('button',name='Still learning' if i==0 else 'I knew it').click()
@@ -32,8 +32,8 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Reveal answer').click()
     page.get_by_role('button',name='I knew it').click()
     assert '1 known' in page.locator('.game').inner_text()
-    page.get_by_role('button',name='Back to collection').click()
-    page.get_by_role('button',name='Play Multiple choice').click()
+    page.get_by_role('button',name='Wróć do zestawu').click()
+    page.get_by_role('button',name='Zagraj: Multiple choice').click()
     key={'Hose':'Wąż','Exit':'Wyjście','Mask':'Maska'}
     for i in range(3):
         q=page.locator('.game h2').inner_text()
@@ -43,25 +43,25 @@ with sync_playwright() as p:
     page.reload()
     page.get_by_role('button',name='The Archive',exact=True).click()
     assert page.get_by_role('heading',name='Test pairs').count()==1
-    page.get_by_role('button',name='Duplicate').click()
-    assert page.get_by_role('heading',name='Test pairs (copy)').count()==1
+    page.get_by_role('button',name='Powiel').click()
+    assert page.get_by_role('heading',name='Test pairs (kopia)').count()==1
     with page.expect_download() as dl:
-        page.get_by_role('button',name='Export all').click()
+        page.get_by_role('button',name='Eksportuj wszystko').click()
     f=dl.value.path()
     assert len(json.loads(Path(f).read_text())['collections'])==2
     page.locator('#import-file').set_input_files(str(f))
-    page.get_by_text('Imported 2 collection(s).').wait_for()
+    page.get_by_text('Zaimportowano zestawy: 2.').wait_for()
     assert page.locator('.collection').count()==4
     page.on('dialog',lambda d:d.accept())
-    page.get_by_role('button',name='Delete').first.click()
+    page.get_by_role('button',name='Usuń').first.click()
     assert page.locator('.collection').count()==3
-    page.get_by_role('button',name='Edit').first.click()
-    page.locator('#title').fill('Edited collection')
-    page.get_by_role('button',name='Save collection').click()
-    page.get_by_role('heading',name='Edited collection').wait_for()
+    page.get_by_role('button',name='Edytuj').first.click()
+    page.locator('#title').fill('Edytujed collection')
+    page.get_by_role('button',name='Zapisz zestaw').click()
+    page.get_by_role('heading',name='Edytujed collection').wait_for()
     for width,height in [(390,844),(820,1180),(1440,900)]:
         page.set_viewport_size({'width':width,'height':height})
-        page.get_by_role('button',name='Home',exact=True).click()
+        page.get_by_role('button',name='Strona główna',exact=True).click()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
         page.screenshot(path='/tmp/firewyrm-'+str(width)+'.png')
     assert not errors,errors

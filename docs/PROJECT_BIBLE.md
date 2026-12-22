@@ -2,7 +2,7 @@
 22 December 2026 · Designed by Adam Balcerek
 
 ## Mission
-An independent educational forge for university English teaching, combining reusable language activities, original games and interactive worksheets. Content belongs to the teacher; author once, practise in many ways. British English by default; Polish translations supported. Adult-friendly, witty scholarly dragon with tea, book, glasses and dice. Original supplied JPEG assets are preserved without alteration. Obsidian #141116, Wyrmfire #D92875, Dragonflame #FF8CB9, Silversteel #C4C4CC, Parchment #F5F2F4.
+An independent educational forge for university English teaching, combining reusable language activities, original games and interactive worksheets. Content belongs to the teacher; author once, practise in many ways. Polish portal interface; British English educational content and English in-game interface. Adult-friendly, witty scholarly dragon with tea, book, glasses and dice. Original transparent artwork is retained as WebP for the interface. Obsidian #101014, Wyrmfire #FF438D, Dragonflame #FF80B4, Silversteel #D9DDE2, Parchment #F5F5F7.
 
 ## Educational principles
 Meaningful English practice drives gameplay; no question interruptions merely for decoration. Immediate corrective feedback, untimed practice by default, accessible keyboard and touch interactions, no compulsory student accounts. Support alternative correct responses and teacher-controlled difficulty in later builds. Virtual points only, never real money, purchases or cash prizes. No proprietary game art, audio, layouts or characters copied.
@@ -55,3 +55,6 @@ JSON pack: { "format": "firewyrm.pack", "version": 1, "collections": [...] }. Ea
 
 ## Publication policy
 Private repo by default; no Pages or external publication without approval. LocalStorage isn't encrypted or an account boundary. Browser-visible answers are not secure exam materials. Do not collect identifiable student data in this build. Users must have permission to publish any third-party worksheets. Local export and backups are essential. Build 001 is a private prototype, not a production assessment system.
+
+## v0.1.1 — language and visual identity
+The portal follows the INGNITION v0.6.1 convention: Polish instructions, authoring, navigation accessibility labels, archive and organisational messages; English branded section names and activity names; English game interface and learning content with Polish translations where needed. Polish is the HTML document language; game panels and English brand text are marked accordingly. Use the shared INGNITION obsidian/silver/pink palette (#101014 / #d9dde2 / #ff438d), with a richer pink glow and the scholarly dragon as FIREWYRM's own identity. The original alpha-channel artwork is served as responsive WebP rather than opaque JPEG. Data schema and storage key are unchanged.

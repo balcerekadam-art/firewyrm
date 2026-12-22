@@ -1,10 +1,10 @@
 import {el,button,heading} from '../core/dom.js';
 import {shuffle,quizQuestions} from '../core/data.js';
-export const modes=[['matching','Matching','Pair each term with its translation.'],['flashcards','Flashcards','Reveal, recall and review.'],['quiz','Multiple choice','Choose the correct translation.']];
+export const modes=[['matching','Matching','Połącz słowo z tłumaczeniem.'],['flashcards','Flashcards','Przypomnij sobie słowa i powtarzaj trudne fiszki.'],['quiz','Multiple choice','Wybierz poprawne tłumaczenie.']];
 export function launch(root,c,mode,back){
   const name=modes.find(m=>m[0]===mode)[1];
-  root.replaceChildren(button('← Back to collection',back,'quiet'),heading(name,c.title));
-  const game=el('section',{class:'game panel'});root.append(game);
+  root.replaceChildren(button('← Wróć do zestawu',back,'quiet'),heading(name,c.title));
+  const game=el('section',{class:'game panel',lang:'en'});root.append(game);
   const retry=()=>launch(root,c,mode,back);
   if(mode==='matching') matching(game,c,retry);
   if(mode==='flashcards') flashcards(game,c,retry);

@@ -10,3 +10,9 @@
 
 ## Release status
 Private development build; awaiting device field test. No result tracking, authentication, PDF editor, arcade or public publishing implemented yet. Local browser storage only.
+
+## v0.1.1 — language and visual identity
+- Nine unit/controller tests passed; JavaScript syntax checked.
+- The two served WebP files have full alpha range (fully transparent and opaque pixels); original PNG artwork was used without regeneration.
+- Updated smoke-test selectors for Polish shell controls. Browser test remains unverified because the installed Chromium launcher has no executable target.
+- Field test: check the transparent logo and dragon on dark surfaces, mobile and tablet layout, and Polish shell versus English game controls.
