@@ -38,3 +38,13 @@ body{background:var(--bg)}header{background:#111116}.topbar{max-width:1230px;pad
 .wyrm-companion[data-mode=off] .wyrm-mini img{animation:none}
 @media(max-width:590px){.wyrm-companion:not(.wyrm-home){padding:12px;gap:10px}.wyrm-mini{flex-basis:58px}.wyrm-companion .wyrm-speech{font-size:1rem}.wyrm-controls{gap:4px 10px}.wyrm-home{max-width:100%}}
 @media(prefers-reduced-motion:reduce){.wyrm-figure,.wyrm-figure img,.wyrm-figure:before,.wyrm-figure:after{animation:none!important;transform:none!important;will-change:auto!important}}
+
+/* Operation 002 voice preview — optional sound, independent of text commentary. */
+.wyrm-controls .wyrm-voice-toggle{font:650 .78rem/1.2 system-ui,sans-serif;min-height:44px;padding:6px 0;color:var(--pink-soft)}
+.wyrm-controls .wyrm-voice-toggle[aria-pressed=true]{color:#a7e6be;text-decoration:underline;text-underline-offset:3px}
+.wyrm-voice-settings{font-size:.77rem;color:var(--muted);max-width:100%}
+.wyrm-voice-settings summary{cursor:pointer;min-height:32px;display:list-item;padding-block:5px;color:var(--silver)}
+.wyrm-voice-settings label{margin:4px 0;gap:4px;font-size:.75rem}
+.wyrm-voice-settings select{font:inherit;color:var(--paper);background:#201c25;border:1px solid #634657;border-radius:7px;min-height:44px;padding:5px 7px;max-width:100%;width:100%;min-width:0}
+.wyrm-voice-settings summary:focus-visible,.wyrm-voice-settings select:focus-visible{outline:3px solid var(--pink-soft);outline-offset:3px}
+.wyrm-companion .wyrm-voice-note{font:normal .72rem/1.4 system-ui,sans-serif;margin:4px 0;color:var(--muted)}

@@ -1,6 +1,6 @@
 # FIREWYRM — The Educational Forge
 
-**Operation 002 · Awakening · v0.2.0**  
+**Operation 002 · Awakening · v0.2.1**  
 Designed by Adam Balcerek.
 
 A private, independent educational activity authoring platform for language teaching. Original transparent artwork is served as optimised WebP in `assets/`.
@@ -21,3 +21,5 @@ No public licence is granted.
 
 ## Sir Alistair Edmund Wyrmington
 The resident dragon offers original context-aware British-English commentary, with four locally saved frequency choices and a manual chat button. The first animation pass uses the existing artwork with CSS breathing, tilt, nod and celebration effects. No AI service, credentials, data collection or recurring API cost.
+
+Optional synthesised commentary is available via Włącz głos; choose an installed/available English voice in Ustawienia głosu. Voice output starts only through user activation, and starts muted on every page reload. Actual voice availability and quality depend on the device.

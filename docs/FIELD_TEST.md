@@ -21,3 +21,7 @@ Private development build; awaiting device field test. No result tracking, authe
 - Added automated dialogue tests (100 unique lines, shuffle bags, no immediate repetition, cooldowns and milestones, preferences, retry, abandonment) and event tests for all three game modes.
 - Updated browser test to cover name, conversation button, local preference persistence, game companion and reaction mood; this remains a field-test requirement when Chromium is unavailable.
 - Check on iPad: motion is subtle, panel does not obstruct the game, reduced-motion settings suppress decorative animation, mute survives browser reload, all existing collection and game controls still work.
+
+## v0.2.1 — Voice preview
+- Added five automated speech-controller tests: language choice, opt-in and rate, selected voice and cancellation, no-voice fallback, unsupported browser and error handling.
+- Field test: on iPad Safari tap Włącz głos, choose an available English (UK) voice under Ustawienia głosu, and try Zaczep smoka and a quiz. Check mute and hidden-tab cancellation; reload should start silently. Actual audio and available voices require a device test.
